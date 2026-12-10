@@ -27,9 +27,13 @@ private const val HOME = "home"
 private const val CATALOG = "catalog"
 private const val FAVORITES = "favorites"
 private const val DETAIL = "detail/{bookId}"
+
 private data class MainTab(
-    val route: String, val label: String, val marker: String
+    val route: String,
+    val label: String,
+    val marker: String
 )
+
 private val mainTabs = listOf(
     MainTab(HOME, "Beranda", "B"),
     MainTab(CATALOG, "Katalog", "K"),
@@ -80,29 +84,43 @@ fun LibraryApp(libraryViewModel: LibraryViewModel = viewModel()) {
                     onOpenFavorites = { navigateToTab(FAVORITES) }
                 )
             }
+
             composable(CATALOG) {
                 BookListScreen(
                     books = state.visibleBooks,
                     searchQuery = state.searchQuery,
                     favoriteIds = state.favoriteIds,
+                    onlyAvailable = state.onlyAvailable,
                     onQueryChange = libraryViewModel::updateSearchQuery,
-                    onBookClick = { id -> navController.navigate("detail/$id") },
+                    onToggleAvailableFilter = libraryViewModel::toggleAvailableFilter,
+                    onBookClick = { id ->
+                        navController.navigate("detail/$id")
+                    },
                     onToggleFavorite = libraryViewModel::toggleFavorite
                 )
             }
+
             composable(FAVORITES) {
                 FavoritesScreen(
                     favoriteBooks = state.favoriteBooks,
-                    onBookClick = { id -> navController.navigate("detail/$id") },
+                    onBookClick = { id ->
+                        navController.navigate("detail/$id")
+                    },
                     onRemoveFavorite = libraryViewModel::toggleFavorite
                 )
             }
+
             composable(
                 route = DETAIL,
-                arguments = listOf(navArgument("bookId") { type = NavType.StringType })
+                arguments = listOf(
+                    navArgument("bookId") {
+                        type = NavType.StringType
+                    }
+                )
             ) { entry ->
                 val id = entry.arguments?.getString("bookId")
                 val book = state.books.firstOrNull { it.id == id }
+
                 BookDetailScreen(
                     book = book,
                     isFavorite = book != null && book.id in state.favoriteIds,
